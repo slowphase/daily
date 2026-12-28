@@ -6,6 +6,7 @@ import secrets
 import select
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx2 as httpx
@@ -41,15 +42,16 @@ def prompt(operation):
         os.close(fd)
 
 
+@contextmanager
 def open_journal():
     run("up", "-d", "--wait", "--wait-timeout", "100")
-    client = httpx.Client(
+    with httpx.Client(
         base_url=origin, headers={"Origin": origin, "X-Daily": "1"}, trust_env=False
-    )
-    assert client.get("/ready").status_code == 401
-    assert client.post("/login", json={"password": password}).status_code == 204
-    assert client.get("/ready").status_code == 204
-    return client
+    ) as client:
+        assert client.get("/ready").status_code == 401
+        assert client.post("/login", json={"password": password}).status_code == 204
+        assert client.get("/ready").status_code == 204
+        yield client
 
 
 if __name__ == "__main__":
