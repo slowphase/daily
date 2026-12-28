@@ -1,6 +1,6 @@
 # What daily. remembers
 
-Your installation stores journal dates, ordered bullets, ratings, timestamps and all saved revisions in SQLite. Your password verifier is kept separately. The application makes no calls to a hosted account, analytics platform, AI service or third-party content server. Your browser talks to your installation. Docker needs network access to fetch dependencies during a build.
+Your installation stores journal dates, ordered bullets, optional reflections, ratings, timestamps and all saved revisions in SQLite. Your password verifier is kept separately. The application makes no calls to a hosted account, analytics platform, AI service or third-party content server. Your browser talks to your installation. Docker needs network access to fetch dependencies during a build.
 
 **Clearing a day removes it from the archive and trends. Its previous revisions remain readable.** Restoring appends a revision. JSON includes the full history. Markdown includes the latest state. Downloads, the database and snapshots are plaintext. Protect storage with disk encryption and private permissions. Anyone with sufficient control of the host can read the data or reset the password.
 

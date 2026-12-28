@@ -1,5 +1,5 @@
 function present(i) {
-  return db[i] && (db[i].r.some(Boolean) || db[i].t.some(x => x.trim()))
+  return db[i] && (db[i].recorded || db[i].reflection?.trim() || db[i].r.some(Boolean) || db[i].t.some(x => x.trim()))
 }
 
 function draw(v, i) {
@@ -35,16 +35,48 @@ function journal() {
       let i = start + k;
       return `<button title="${full(i)}" class="${i===d?'sel ':''}${present(i)?'has':''}" ${i>0?'disabled':''} data-date="${i}" aria-pressed="${i===d}" aria-label="${full(i)}${present(i)?', has entry':''}">${fmt(i,{weekday:'short'}).slice(0,3)}<b>${date(i).getUTCDate()}</b></button>`
     }).join('') +
-    `<button class=arrow aria-label="Next week" ${start+7>0?'disabled':''} data-date="${Math.min(d+7,0)}">${icon(4)}</button></div><div class=split><section><div class=between><h2>Journal</h2><small role=status id=status></small></div><div id=problem role=alert></div><div class=writing></div><button class=add id="add"><span>+</span> Add a bullet</button></section><aside><h2>Check-in</h2><div id=ratings></div></aside></div>`
+    `<button class=arrow aria-label="Next week" ${start+7>0?'disabled':''} data-date="${Math.min(d+7,0)}">${icon(4)}</button></div><div class=split><section><div class=between><h2>Journal</h2><small role=status id=status></small></div><div id=problem role=alert></div><div class=writing></div><div class="actions">
+      <button class=add id="add"><span>+</span> Add a bullet</button>
+      <button class="add reflect" aria-controls="reflection"></button>
+    </div><div id="reflection"></div></section><aside><h2>Check-in</h2><div id=ratings></div></aside></div>`
   rows();
   ratings();
+  reflection();
   feedback();
   $('#add').onclick = add
 }
 
+function reflection(open = !!db[d].reflection?.trim(), focus = false) {
+  const button = $('.reflect'), area = $('#reflection')
+  area.replaceChildren()
+  button.setAttribute('aria-expanded', String(open))
+  button.innerHTML = open
+    ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>Hide reflection'
+    : icon(0) + (db[d].reflection?.trim() ? 'Show reflection' : 'Add a reflection')
+  button.onclick = () => reflection(!open, !open)
+  if (!open) return
+
+  const input = document.createElement('textarea')
+  input.className = 'note'
+  input.setAttribute('aria-label', 'Reflection')
+  input.placeholder = 'Anything else on your mind?'
+  input.rows = 1
+  input.autocomplete = 'off'
+  input.spellcheck = false
+  input.value = db[d].reflection || ''
+  input.oninput = () => {
+    db[d].reflection = input.value
+    size(input)
+    mark()
+  }
+  area.append(input)
+  size(input)
+  if (focus) input.focus()
+}
+
 function size(e) {
   e.style.height = 'auto';
-  e.style.height = e.scrollHeight + 'px'
+  e.style.height = (e.scrollHeight + e.offsetHeight - e.clientHeight) + 'px'
 }
 
 function rows(f, pos) {

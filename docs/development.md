@@ -15,7 +15,7 @@ On macOS the browser suite uses installed Google Chrome alongside Playwright Web
 
 ## Layout
 
-* `journal/db.py` owns schema version 2, calendar arithmetic, validation and revision-checked writes. SQLite stores date labels and UTC timestamps.
+* `journal/db.py` owns schema version 3, calendar arithmetic, validation and revision-checked writes. SQLite stores date labels and UTC timestamps.
 * `journal/app.py` mounts the single-owner journal routes and static shell. This internal function expects an authenticated host. Never expose it directly.
 * `journal/auth.py` constructs the public application with password and session enforcement. There is no anonymous deployment mode.
 * `journal/__main__.py` handles first use, password reset, verification and consistent snapshots. Run one worker per volume.

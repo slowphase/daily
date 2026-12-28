@@ -69,6 +69,7 @@ if __name__ == "__main__":
                             entry,
                             json={
                                 "t": ["Fiction"],
+                                "reflection": f"Daylight {revision}",
                                 "r": [3, None, 4],
                                 "revision": revision,
                             },
@@ -98,6 +99,8 @@ if __name__ == "__main__":
             prompt("password")
             with open_journal() as client:
                 assert client.get(entry).json()["r"] == [3, None, 4]
-                assert len(client.get("/history/2024-01-01").json()) == 2
+                assert [
+                    e["reflection"] for e in client.get("/history/2024-01-01").json()
+                ] == ["Daylight 1", "Daylight 0"]
         finally:
             run("down", "-v")

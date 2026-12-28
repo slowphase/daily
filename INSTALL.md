@@ -60,6 +60,22 @@ docker compose run --rm app password
 docker compose up -d
 ```
 
+## Upgrading an existing v1.0.0 journal for reflections
+
+These steps are for the reflections build. Fresh installations already use the new schema. Wait for saved edits, close all tabs, record the current project name and make a verified backup with the old release. If the journal has never been used, keep a private copy of the stopped volume instead. Preserve your existing settings and project name.
+
+After checking out the new code in the same directory, run one step at a time. Stop on any error.
+
+```sh
+docker compose stop app
+docker compose build
+docker compose run --rm app upgrade
+docker compose run --rm app verify
+docker compose up -d
+```
+
+The offline upgrade validates the database and adds a revision-linked reflections table in a single transaction. It can be repeated. Reopen the site in a fresh tab, check earlier entries and history, and test a new backup. Version 1.0.0 cannot open schema 3. If you need to go back before resuming edits, restore the verified pre-upgrade copy in a separate project with the old release. If you have written anything since the upgrade, preserve the newer volume and reconcile those edits before switching. Never downgrade the live file in place.
+
 ## Update
 
 1. Wait for saved edits in all tabs. Record your installed tag, Compose directory and settings. Make and verify a [current backup](BACKUP.md).

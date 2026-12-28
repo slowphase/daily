@@ -87,26 +87,18 @@ function mark() {
   }
   feedback()
 }
+function edit({revision, t, r, reflection = ''}) {
+  return {revision, t, r, reflection: reflection.trim() ? reflection : ''}
+}
+
 async function drain() {
   while (dirty && !failed) {
-    const {
-      revision,
-      t,
-      r
-    } = db[d]
-    const body = JSON.stringify({
-      revision,
-      t,
-      r
-    })
+    const {revision} = db[d]
+    const body = JSON.stringify(edit(db[d]))
     try {
       const saved = await api('/entry/' + iso(d), JSON.parse(body), 'PUT')
       if (saved.revision !== revision + 1) throw Error()
-      dirty = JSON.stringify({
-        revision,
-        t: db[d].t,
-        r: db[d].r
-      }) !== body
+      dirty = JSON.stringify(edit(db[d])) !== body
       db[d].revision = saved.revision
       draft(dirty ? {
         day: iso(d),
@@ -151,6 +143,7 @@ async function go(v, i = 0, restore = null, expected = null) {
     db = {}
     for (const [s, r] of Object.entries(cal.days)) db[offset(s)] = {
       r,
+      recorded: true,
       t: []
     }
     const index = offset(key)
@@ -160,13 +153,16 @@ async function go(v, i = 0, restore = null, expected = null) {
     zone = cal.timezone
     draw(v, index)
     pending = null
-    if (restore && JSON.stringify([entry.t, entry.r]) === JSON.stringify([restore.t, restore.r])) {
+    // Drafts from before reflections existed cannot intentionally clear one.
+    if (restore) restore.reflection ??= entry.reflection
+    if (restore && JSON.stringify(edit(entry)) === JSON.stringify(edit({...restore, revision: entry.revision}))) {
       draft(null)
     } else if (restore) {
       if (restore.revision !== entry.revision) failed = 409
       db[index] = restore
       rows();
       ratings();
+      reflection();
       mark()
     }
   } catch {
@@ -190,6 +186,7 @@ function preview(e, parent) {
   node('small', names.map((n, j) => n + ' ' + (e.r[j] || '–')).join(' · '), box)
   for (const s of e.t)
     if (s) node('p', '• ' + s, box)
+  if (e.reflection?.trim()) node('p', e.reflection, box).className = 'excerpt'
   return box
 }
 
@@ -197,10 +194,12 @@ function replaceEntry(e, revision) {
   db[d] = {
     revision,
     r: e.r,
-    t: e.t
+    t: e.t,
+    reflection: e.reflection
   }
   rows();
   ratings();
+  reflection();
   failed = 0;
   mark();
   dialog.close();
@@ -225,6 +224,7 @@ async function review() {
       dialog.close();
       rows();
       ratings();
+      reflection();
       feedback()
       $('.sel').classList.toggle('has', present(d))
     })
@@ -316,6 +316,7 @@ function archive() {
           'var(--dim)')
         for (const s of e.t.filter(Boolean).slice(0, 4)) node('p', '• ' + (s.length > 350 ? s.slice(0, 350) +
           '…' : s), btn)
+        if (e.reflection) node('p', e.reflection, btn).className = 'excerpt'
       }
       if (result.more) node('button', 'Show older entries ↓', box, ev => {
         ev.target.remove();

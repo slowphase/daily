@@ -1,4 +1,5 @@
 import re
+import string
 from datetime import date
 from pathlib import Path
 from typing import Annotated
@@ -17,6 +18,7 @@ Rating = Annotated[StrictInt, Field(ge=1, le=5)]
 class Edit(BaseModel):
     model_config = ConfigDict(extra="forbid")
     revision: StrictInt = Field(ge=0)
+    reflection: str = ""
     t: list[str] = Field(min_length=1)
     r: list[Rating | None] = Field(min_length=3, max_length=3)
 
@@ -25,6 +27,13 @@ class Query(BaseModel):
     q: str = ""
     month: str = Field(default="", pattern=r"^(?:\d{4}-\d{2})?$")
     before: str = Field(default="", pattern=r"^(?:\d{4}-\d{2}-\d{2})?$")
+
+
+def markdown_text(text):
+    # Markdown escapes only apply to ASCII punctuation. Keep emoji intact.
+    return re.sub(
+        "[" + re.escape(string.punctuation) + "]", lambda m: "\\" + m[0], text
+    )
 
 
 def valid(day, zone):
@@ -64,7 +73,9 @@ def install_journal(
             days = {
                 r["day"]: [r["mood"], r["energy"], r["calmness"]]
                 for r in con.execute(
-                    """select day,mood,energy,calmness from entries where mood or energy or calmness or exists
+                    """select day,mood,energy,calmness from entries e where mood or energy or calmness
+              or exists (select 1 from reflections f where f.day=e.day and f.revision=e.revision)
+              or exists
               (select 1 from json_each(bullets) where trim(value,char(9,10,13,32))!='')"""
                 )
             }
@@ -88,7 +99,8 @@ def install_journal(
             return [
                 db.unpack(row)
                 for row in con.execute(
-                    "select * from revisions where day=? and revision<? order by revision desc limit 10",
+                    db.HISTORY
+                    + " where r.day=? and r.revision<? order by r.revision desc limit 10",
                     (valid(day, zone), before),
                 )
             ]
@@ -99,12 +111,13 @@ def install_journal(
         term = query.q.strip().casefold()
         with db.connect(path) as con:
             for row in con.execute(
-                "select * from entries where day like ? and day<? order by day desc",
+                db.CURRENT + " where e.day like ? and e.day<? order by e.day desc",
                 (query.month + "%", query.before or "z"),
             ):
                 e = db.unpack(row)
-                text = " ".join(e["t"])
+                text = " ".join([*e["t"], e["reflection"]])
                 if (text.strip() or any(e["r"])) and term in text.casefold():
+                    e["reflection"] = " ".join(e["reflection"].split())[:500]
                     results.append(e)
                     if len(results) == 11:
                         break
@@ -117,7 +130,7 @@ def install_journal(
         with db.connect(path) as con:
             rows = [
                 db.unpack(r)
-                for r in con.execute("select * from revisions order by day,revision")
+                for r in con.execute(db.HISTORY + " order by r.day,r.revision")
             ]
         headers = {"Content-Disposition": f'attachment; filename="daily.{kind}"'}
         if kind == "json":
@@ -145,8 +158,15 @@ def install_journal(
             )
             for s in e["t"]:
                 if s:
-                    md.append(
-                        "- " + re.sub(r"([^\w\s])", r"\\\1", s).replace("\n", "  \n  ")
-                    )
+                    md.append("- " + markdown_text(s).replace("\n", "  \n  "))
+            if e["reflection"]:
+                md.extend(
+                    [
+                        "",
+                        "### Reflection",
+                        "",
+                        markdown_text(e["reflection"]).replace("\n", "  \n"),
+                    ]
+                )
             md.append("")
         return Response("\n".join(md), media_type="text/plain", headers=headers)

@@ -40,7 +40,7 @@ def write_account(root, account):
     tmp.replace(root / "owner.json")
 
 
-def copy_database(src, dest, *, require_data=False):
+def copy_database(src, dest, *, require_data=False, restore=False):
     if not src.is_file() or src.is_symlink() or not src.stat().st_size:
         raise ValueError("Invalid source")
     with dest.open("xb"):
@@ -48,6 +48,8 @@ def copy_database(src, dest, *, require_data=False):
     try:
         with db.connect(src) as source, db.connect(dest, "rw") as target:
             source.backup(target)
+            if restore:
+                db.upgrade(target)
             db.validate(target, require_data=require_data)
     except BaseException:
         dest.unlink(missing_ok=True)
@@ -67,7 +69,7 @@ def main():
     parser = argparse.ArgumentParser(prog="daily")
     parser.add_argument(
         "command",
-        choices=["init", "serve", "verify", "password", "backup", "restore"],
+        choices=["init", "serve", "verify", "password", "backup", "restore", "upgrade"],
         nargs="?",
         default="serve",
     )
@@ -90,7 +92,7 @@ def main():
             src = Path(tmp) / "restore.sqlite3"
             with src.open("xb") as handle:
                 shutil.copyfileobj(sys.stdin.buffer, handle)
-            copy_database(src, path, require_data=True)
+            copy_database(src, path, require_data=True, restore=True)
         print("Restored. Set the passphrase with the password command before starting.")
         return
     if command == "init":
@@ -103,6 +105,11 @@ def main():
         raise ValueError(
             "Journal missing. Check the volume. Use init only on a new installation."
         )
+    if command == "upgrade":
+        with db.connect(path, "rw") as con:
+            db.upgrade(con)
+        print("Journal schema verified and up to date")
+        return
     if command == "backup":
         if sys.stdout.isatty():
             raise ValueError("Redirect backup output to a new, private file")

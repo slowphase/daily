@@ -223,3 +223,94 @@ def test_zone_switch(tmp_path, account):
                 assert c.put("/entry/2025-03-09", json=item).is_success
             assert c.get("/entry/2025-03-09").json()["t"] == item["t"]
             assert c.get("/calendar").json()["timezone"] == zone
+
+
+def test_reflection_only(client):
+    route = "/entry/" + day
+    note = "Paper boats 🌙\nStraße <script>"
+    blank = dict(t=[""], r=[None] * 3, revision=0)
+    first = client.put(route, json={**blank, "reflection": note}).json()
+    assert first["reflection"] == note
+    assert client.get("/calendar").json()["days"][day] == [None] * 3
+    assert (
+        client.post("/archive", json={"q": "STRASSE"}).json()["entries"][0]["day"]
+        == day
+    )
+    assert (
+        client.put(route, json={**blank, "reflection": "conflict"}).status_code == 409
+    )
+    assert client.put(route, json={**blank, "revision": 1}).json()["reflection"] == note
+    assert "Paper boats 🌙" in client.get("/export/md").text
+    assert "<script>" not in client.get("/export/md").text
+    cleared = client.put(
+        route, json={**blank, "revision": 2, "reflection": " \n\t "}
+    ).json()
+    assert cleared["reflection"] == ""
+    assert client.post("/archive", json={}).json()["entries"] == []
+    assert day not in client.get("/calendar").json()["days"]
+    assert "Reflection" not in client.get("/export/md").text
+    assert [e["reflection"] for e in client.get("/history/" + day).json()] == [
+        "",
+        note,
+        note,
+    ]
+    assert [
+        e["reflection"] for e in client.get("/export/json").json()["revisions"]
+    ] == [note, note, ""]
+
+
+def test_backup_reflection(tmp_path, client):
+    route = "/entry/" + day
+    note = "🌿 " * 700 + "searchable ending"
+    client.put(route, json={**item, "reflection": note}).raise_for_status()
+    hits = client.post("/archive", json={"q": "searchable ending"}).json()["entries"]
+    assert len(hits) == 1 and len(hits[0]["reflection"]) <= 500
+    copy_database(tmp_path / "journal.sqlite3", tmp_path / "backup", require_data=True)
+    copy_database(
+        tmp_path / "backup", tmp_path / "restore", restore=True, require_data=True
+    )
+    with db.connect(tmp_path / "restore") as c:
+        assert db.read(c, day)["reflection"] == note
+
+
+def test_v2_upgrade(tmp_path, monkeypatch):
+    path = tmp_path / "old"
+    with db.connect(path, "rwc") as c:
+        for sql in db.MIGRATIONS[:2]:
+            c.execute(sql)
+        c.execute("pragma user_version=2")
+        for rev in (1, 2):
+            c.execute(
+                "insert into revisions values(?,?,?,5,null,3,'original','later')",
+                (day, rev, '["first","second"]'),
+            )
+    copy_database(path, tmp_path / "copy", restore=True, require_data=True)
+    with db.connect(path) as c:
+        db.validate(c, version=2)
+    with monkeypatch.context() as patch:
+
+        def interrupted(con, **kwargs):
+            if not kwargs:
+                raise RuntimeError()
+
+        patch.setattr(db, "validate", interrupted)
+        with pytest.raises(RuntimeError), db.connect(path, "rw") as c:
+            db.upgrade(c)
+    with db.connect(path) as c:
+        db.validate(c, version=2)
+    for target in (path, tmp_path / "copy"):
+        for _ in range(2):
+            with db.connect(target, "rw") as c:
+                db.upgrade(c)
+        with db.connect(target) as c:
+            assert db.read(c, day) == dict(
+                day=day,
+                t=["first", "second"],
+                r=[5, None, 3],
+                reflection="",
+                created="original",
+                modified="later",
+                revision=2,
+            )
+            assert c.execute("select count(*) from revisions").fetchone()[0] == 2
+            assert c.execute("select count(*) from reflections").fetchone()[0] == 0

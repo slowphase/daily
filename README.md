@@ -15,11 +15,11 @@
 
 ## Three views
 
-**Today** · Type one thought per bullet. Enter splits a line, Shift+Enter adds a line break and Backspace joins bullets. Select a day to edit it. Mood, Energy and Calmness are optional. Tap a selected rating again to clear it.
+**Today** · Type one thought per bullet. Enter splits a line, Shift+Enter adds a line break and Backspace joins bullets. Select a day to edit it. Choose **Add a reflection** beside the bullet controls for longer thoughts. Hiding a reflection keeps the text. When you revisit the day, a saved reflection opens automatically. Mood, Energy and Calmness are optional. Tap a selected rating again to clear it.
 
 **Trends** · Browse 30, 90 or 365 days. Each measure has its own calendar and average. Blank days stay blank. Select any square to open that date.
 
-**Archive** · Find a phrase or browse a month. Open an entry to keep writing or restore a previous version. Restoring creates a new revision so you can still go back.
+**Archive** · Search bullets and reflections or browse a month. Only entries with reflections include a short preview. Open an entry to keep writing or restore a previous version. Restoring creates a new revision so you can still go back.
 
 | [Today](docs/assets/mobile-today.png) | [Trends](docs/assets/mobile-trends.png) | [Archive](docs/assets/mobile-archive.png) |
 |:---:|:---:|:---:|

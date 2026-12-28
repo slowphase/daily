@@ -1,5 +1,11 @@
 # Releases
 
+## Unreleased
+
+- Optional reflections on Today, with autosave, conflict review and revision history.
+- Searchable two-line Archive previews only when a reflection contains text.
+- JSON, Markdown and database backups include reflections. Existing installations require the [offline schema upgrade](INSTALL.md#upgrading-an-existing-v100-journal-for-reflections).
+
 ## 1.0.0
 
 First public release of daily.

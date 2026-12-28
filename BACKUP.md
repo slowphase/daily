@@ -17,7 +17,7 @@ After the first saved entry, run this from the installation directory in a POSIX
 )
 ```
 
-The file is **plaintext**. Move it to protected storage outside the checkout. Require a successful exit and a successful restore drill before trusting it. Discard partial output after errors. An empty history is rejected. A journal with cleared entries still has history. The snapshot excludes credentials and timezone settings. Record the timezone separately. Browser exports are for reading and portability, not for the restore command.
+The file is **plaintext**. Move it to protected storage outside the checkout. Require a successful exit and a successful restore drill before trusting it. Discard partial output after errors. An empty history is rejected. A journal with cleared entries still has history. Snapshots include all reflection revisions. The reflections build also validates and upgrades v1.0.0 snapshots on restore into an empty volume, leaving the original snapshot intact. External validators must support schema 3 and the reflections table. The snapshot excludes credentials and timezone settings. Record the timezone separately. Browser exports are for reading and portability, not for the restore command.
 
 ## Restore privately
 

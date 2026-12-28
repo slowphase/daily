@@ -202,14 +202,14 @@ def interactions(browser, url, engine):
         viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True
     )
     ready(phone, url)
-    phone.locator(".add").tap()
-    last = phone.locator("textarea").last
+    phone.locator("#add").tap()
+    last = phone.locator(".writing textarea").last
     last.fill("Mobile🌿")
-    count = phone.locator("textarea").count()
+    count = phone.locator(".writing textarea").count()
     last.evaluate(
         """e=>{e.setSelectionRange(3,3);e.dispatchEvent(new InputEvent("beforeinput",{inputType:"insertLineBreak",cancelable:true}))}"""
     )
-    expect(phone.locator("textarea")).to_have_count(count + 1)
+    expect(phone.locator(".writing textarea")).to_have_count(count + 1)
     last.evaluate(
         """e=>e.dispatchEvent(new InputEvent("beforeinput",{inputType:"deleteContentBackward",cancelable:true}))"""
     )
@@ -218,9 +218,87 @@ def interactions(browser, url, engine):
     expect(phone.locator("#status")).to_have_text("✓ Saved")
     phone.locator("nav button").last.tap()
     phone.locator(".entry").first.tap()
-    expect(phone.locator("textarea").last).to_have_value("Mobile🌿")
+    expect(phone.locator(".writing textarea").last).to_have_value("Mobile🌿")
     phone.close()
     print(engine, "editing, recovery and navigation passed", flush=True)
+
+
+def reflections(browser, url, engine):
+    # A different viewport per tab also exercises optimistic conflict resolution.
+    p = browser.new_page(viewport={"width": 1280, "height": 720})
+    other = browser.new_page(
+        viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True
+    )
+    for page in (p, other):
+        ready(page, url)
+        expect(page.locator(".note")).to_have_count(0)
+        page.get_by_text("Add a reflection").click()
+        expect(page.locator(".note")).to_be_focused()
+        expect(page.locator(".note")).to_have_attribute(
+            "placeholder", "Anything else on your mind?"
+        )
+    note = p.locator(".note")
+    toggle = p.locator(".reflect")
+    text = "Two quiet minutes. 🌙\nA little longer than I expected."
+    note.fill(text.split("\n")[0])
+    note.press("End")
+    note.press("Enter")
+    note.press("End")
+    p.keyboard.insert_text(text.split("\n")[1])
+    expect(note).to_have_value(text)
+    toggle.click()
+    expect(toggle).to_have_text("Show reflection")
+    expect(p.locator("#status")).to_have_text("✓ Saved")
+    p.reload()
+    expect(note).to_have_value(text)
+    mobile = other.locator(".note")
+    mobile.fill("A different thought.")
+    other.get_by_text("Review", exact=True).click(timeout=6000)
+    expect(other.locator("dialog")).to_contain_text("Two quiet minutes.")
+    other.get_by_text("Discard draft and use saved").click()
+    expect(mobile).to_have_value(text)
+
+    def interrupt(route):
+        if route.request.method == "PUT":
+            route.abort()
+        else:
+            route.continue_()
+
+    other.route("**/entry/*", interrupt)
+    mobile.fill("The paper boats floated under the bridge. " * 14)
+    assert mobile.evaluate("e=>e.scrollHeight <= e.clientHeight+1")
+    other.locator("nav button").last.tap()
+    expect(other.locator("#status")).to_have_text("Save failed")
+    other.unroute("**/entry/*")
+    other.reload()
+    expect(mobile).to_have_value("The paper boats floated under the bridge. " * 14)
+    expect(other.locator("#status")).to_have_text("✓ Saved")
+    other.locator("nav button").last.tap()
+    excerpt = other.locator(".entry .excerpt")
+    expect(excerpt).to_have_count(1)
+    assert excerpt.evaluate(
+        "e=>e.scrollHeight>e.clientHeight && e.clientHeight<=2*parseFloat(getComputedStyle(e).lineHeight)+1"
+    )
+    other.locator("input[type=search]").fill("paper boats")
+    expect(other.locator(".entry")).to_have_count(1)
+    excerpt.tap()
+    expect(mobile).to_be_visible()
+    mobile.fill("")
+    expect(other.locator("#status")).to_have_text("✓ Saved")
+    other.locator("nav button").last.tap()
+    expect(other.locator(".entry")).to_have_count(10)
+    expect(excerpt).to_have_count(0)
+    other.locator(".entry").first.tap()
+    expect(other.locator(".reflect")).to_have_text("Add a reflection")
+    other.locator("#history").tap()
+    other.get_by_text("Restore as new revision").first.tap()
+    expect(mobile).to_have_value("The paper boats floated under the bridge. " * 14)
+    expect(other.locator("#status")).to_have_text("✓ Saved")
+    p.close()
+    other.close()
+    print(
+        engine, "reflections, conflict, draft, archive and history passed", flush=True
+    )
 
 
 def run():
@@ -256,6 +334,7 @@ def run():
                 try:
                     surfaces(browser, origin + "/", engine)
                     interactions(browser, origin + "/", engine)
+                    reflections(browser, origin + "/", engine)
                 finally:
                     browser.close()
                     server.should_exit = True

@@ -24,7 +24,20 @@ MIGRATIONS = [
  PRIMARY KEY(day,revision)) STRICT""",
     """CREATE VIEW entries AS SELECT r.* FROM revisions r WHERE
  revision=(SELECT max(revision) FROM revisions WHERE day=r.day)""",
+    """CREATE TABLE reflections(
+ day TEXT NOT NULL, revision INTEGER NOT NULL,
+ body TEXT NOT NULL CHECK(length(body)>0),
+ PRIMARY KEY(day,revision),
+ FOREIGN KEY(day,revision) REFERENCES revisions(day,revision)) STRICT""",
 ]
+
+# An absent row means this particular revision has no reflection.
+CURRENT = (
+    "select e.*, f.body from entries e left join reflections f using(day,revision)"
+)
+HISTORY = (
+    "select r.*, f.body from revisions r left join reflections f using(day,revision)"
+)
 
 
 @contextmanager
@@ -45,26 +58,31 @@ def connect(path, mode="ro"):
         db.close()
 
 
-def validate(db, require_data=False):
+def validate(db, require_data=False, *, version=len(MIGRATIONS)):
+    if version not in (2, 3):
+        raise ValueError("unsupported schema")
     objects = set(
         db.execute(
             "select type,name from sqlite_schema where name not like 'sqlite_%'"
         ).fetchall()
     )
-    if {tuple(x) for x in objects} != {("table", "revisions"), ("view", "entries")}:
+    expected = {("table", "revisions"), ("view", "entries")}
+    if version == 3:
+        expected.add(("table", "reflections"))
+    if {tuple(x) for x in objects} != expected:
         raise ValueError("unexpected schema")
     if (
-        db.execute("pragma user_version").fetchone()[0] != len(MIGRATIONS)
+        db.execute("pragma user_version").fetchone()[0] != version
         or db.execute("pragma journal_mode").fetchone()[0] != "delete"
         or db.execute("pragma integrity_check").fetchone()[0] != "ok"
         or db.execute("pragma foreign_key_check").fetchone()
         or set(
             x[0]
             for x in db.execute(
-                "select sql from sqlite_schema where name in ('entries','revisions')"
+                "select sql from sqlite_schema where name in ('entries','revisions','reflections')"
             )
         )
-        != set(MIGRATIONS)
+        != set(MIGRATIONS[:version])
     ):
         raise ValueError("database contract")
     if require_data and not db.execute("select 1 from entries limit 1").fetchone():
@@ -77,6 +95,17 @@ def validate(db, require_data=False):
         "select 1 from revisions,json_each(bullets) where json_each.type!='text' limit 1"
     ).fetchone():
         raise ValueError("invalid bullets")
+
+
+def upgrade(con):
+    """Validate the old contract and apply the upgrade in one exclusive transaction."""
+    con.execute("begin exclusive")
+    version = con.execute("pragma user_version").fetchone()[0]
+    validate(con, version=version)
+    if version == 2:
+        con.execute(MIGRATIONS[2])
+        con.execute("pragma user_version=3")
+    validate(con)
 
 
 def migrate(path, create=False):
@@ -97,9 +126,10 @@ def migrate(path, create=False):
 
 def unpack(row):
     if not row:
-        return dict(revision=0, t=[""], r=[None] * 3)
+        return dict(revision=0, t=[""], r=[None] * 3, reflection="")
     return dict(
         day=row["day"],
+        reflection=row["body"] or "",
         revision=row["revision"],
         t=json.loads(row["bullets"]),
         r=[row[k] for k in ("mood", "energy", "calmness")],
@@ -109,7 +139,7 @@ def unpack(row):
 
 
 def read(db, day):
-    return unpack(db.execute("select * from entries where day=?", (day,)).fetchone())
+    return unpack(db.execute(CURRENT + " where e.day=?", (day,)).fetchone())
 
 
 def save(path, day, item):
@@ -130,4 +160,15 @@ def save(path, day, item):
                 now,
             ),
         )
+        # Older clients omit this field. Only an explicit blank clears it.
+        reflection = (
+            item.reflection
+            if "reflection" in item.model_fields_set
+            else old["reflection"]
+        )
+        if reflection.strip():
+            db.execute(
+                "insert into reflections values (?,?,?)",
+                (day, item.revision + 1, reflection),
+            )
         return read(db, day)
