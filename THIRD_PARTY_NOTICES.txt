@@ -1,4 +1,4 @@
-Third-party notices for daily. 1.0.0
+Third-party notices for daily. 1.1.0
 
 Runtime packages retain their own licences. See also the Python and Debian copyright files in the base image.
 

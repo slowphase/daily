@@ -1,7 +1,7 @@
 ![daily. — A journal of your own.](docs/assets/daily-hero.png)
 
 <p align="center">
-  <a href="https://github.com/slowphase/daily/releases/latest"><img src="docs/assets/release.svg" alt="Release v1.0.0"></a>
+  <a href="https://github.com/slowphase/daily/releases/latest"><img src="docs/assets/release.svg" alt="Release v1.1.0"></a>
   <a href="LICENSE"><img src="docs/assets/licence.svg" alt="MIT licence"></a>
   <a href="INSTALL.md"><img src="docs/assets/docker.svg" alt="Docker Compose"></a>
   <a href="#your-server-your-data"><img src="docs/assets/hosting.svg" alt="Self-hosted"></a>
@@ -9,7 +9,7 @@
 
 **daily. is a quiet, self-hosted bullet journal for one person.** Write a few thoughts before bed. Check in with yourself if you feel like it. Come back to a day through a word, a date or a square of colour.
 
-[Download v1.0.0](https://github.com/slowphase/daily/releases/tag/v1.0.0) · [Installation](INSTALL.md) · [Backup and recovery](BACKUP.md) · [Privacy](PRIVACY.md)
+[Download v1.1.0](https://github.com/slowphase/daily/releases/tag/v1.1.0) · [Installation](INSTALL.md) · [Backup and recovery](BACKUP.md) · [Privacy](PRIVACY.md)
 
 ![Today on desktop, showing a fictional entry and three optional ratings](docs/assets/desktop-today.png)
 
@@ -41,7 +41,7 @@ All screenshots use fictional entries. A fresh installation starts empty.
 Install Docker with Compose v2. On the computer where you want to run daily., use
 
 ```sh
-git clone --branch v1.0.0 https://github.com/slowphase/daily.git
+git clone --branch v1.1.0 https://github.com/slowphase/daily.git
 cd daily
 docker compose build
 docker compose run --rm app init

@@ -1,6 +1,6 @@
 # Releases
 
-## Unreleased
+## 1.1.0
 
 - Optional reflections on Today, with autosave, conflict review and revision history.
 - Searchable two-line Archive previews only when a reflection contains text.
