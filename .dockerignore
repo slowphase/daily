@@ -1,0 +1,10 @@
+**
+!requirements.txt
+!journal/
+!journal/*.py
+!journal/static/
+!journal/static/*.css
+!journal/static/*.js
+!journal/static/*.png
+!journal/static/*.html
+!journal/static/*.webmanifest

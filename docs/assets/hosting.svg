@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="26" role="img" aria-label="Hosting · Self-hosted">
+  <rect width="160" height="26" rx="6" fill="#30313e"/>
+  <path fill="#e2e1dd" d="M66 0 h88 q6 0 6 6 v14 q0 6 -6 6 H66Z"/>
+  <g font-family="Verdana,sans-serif" font-size="12" text-anchor="middle">
+    <text x="33.0" y="17" fill="white">Hosting</text>
+    <text x="113.0" y="17" fill="#14151b">Self-hosted</text>
+  </g>
+</svg>
