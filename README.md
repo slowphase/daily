@@ -1,7 +1,7 @@
 ![daily. — A journal of your own.](docs/assets/daily-hero.png)
 
 <p align="center">
-  <a href="https://github.com/slowphase/daily/releases/latest"><img src="docs/assets/release.svg" alt="Release v1.1.2"></a>
+  <a href="https://github.com/slowphase/daily/releases/latest"><img src="docs/assets/release.svg" alt="Release v1.1.1"></a>
   <a href="LICENSE"><img src="docs/assets/licence.svg" alt="MIT licence"></a>
   <a href="INSTALL.md"><img src="docs/assets/docker.svg" alt="Docker Compose"></a>
   <a href="#your-server-your-data"><img src="docs/assets/hosting.svg" alt="Self-hosted"></a>
@@ -9,13 +9,13 @@
 
 **daily. is a quiet, self-hosted bullet journal for one person.** Write a few thoughts before bed. Check in with yourself if you feel like it. Come back to a day through a word, a date or a square of colour.
 
-[Download v1.1.2](https://github.com/slowphase/daily/releases/tag/v1.1.2) · [Installation](INSTALL.md) · [Backup and recovery](BACKUP.md) · [Privacy](PRIVACY.md)
+[Download v1.1.1](https://github.com/slowphase/daily/releases/tag/v1.1.1) · [Installation](INSTALL.md) · [Backup and recovery](BACKUP.md) · [Privacy](PRIVACY.md)
 
 ![Today on desktop, showing a fictional entry and three optional ratings](docs/assets/desktop-today.png)
 
 ## Three views
 
-**Today** · Type one thought per bullet. Enter splits a line, Shift+Enter adds a line break and Backspace joins bullets. Select a day to edit it. Choose **Add a reflection** beside the bullet controls for longer thoughts. Hiding a reflection keeps the text. When you revisit the day, a saved reflection opens automatically. Mood, Energy and Calmness are optional. Tap a selected rating again to clear it. The same five colours follow each rating across all three views, from dusty red (1) through burnt orange, soft lemon and sage green to coastal blue (5).
+**Today** · Type one thought per bullet. Enter splits a line, Shift+Enter adds a line break and Backspace joins bullets. Select a day to edit it. Choose **Add a reflection** beside the bullet controls for longer thoughts. Hiding a reflection keeps the text. When you revisit the day, a saved reflection opens automatically. Mood, Energy and Calmness are optional. Tap a selected rating again to clear it. The same five colours follow each rating across all three views, from red (1) through orange, yellow and green to blue (5).
 
 **Trends** · Browse 30, 90 or 365 days. Each measure has its own calendar and average. Blank days stay blank. Select any square to open that date.
 
@@ -41,7 +41,7 @@ All screenshots use fictional entries. A fresh installation starts empty.
 Install Docker with Compose v2. On the computer where you want to run daily., use
 
 ```sh
-git clone --branch v1.1.2 https://github.com/slowphase/daily.git
+git clone --branch v1.1.1 https://github.com/slowphase/daily.git
 cd daily
 docker compose build
 docker compose run --rm app init

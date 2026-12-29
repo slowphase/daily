@@ -1,11 +1,5 @@
 # Releases
 
-## 1.1.2
-
-- Softened the rating colours across check-ins, Trends and Archive. Burnt orange (2) and light lemon (3) keep the middle ratings distinct.
-- The five colours in order are `#C96868`, `#D98450`, `#E5D878`, `#72B580` and `#579BC4`. Unrated days stay grey.
-- Existing scores, entries and settings are unchanged. No migration is required from v1.1.0 or v1.1.1.
-
 ## 1.1.1
 
 - Distinguish 4 (green) from 5 (blue) across check-ins, Trends and Archive. Ratings 1–5 now use `#D64545`, `#F08A3C`, `#F5D547`, `#5CC46A` and `#2F9BD6`. Unset days stay grey.

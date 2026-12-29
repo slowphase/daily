@@ -4,10 +4,10 @@ Use a current Docker Engine (28 or newer) with Compose v2, or current Docker Des
 
 ## First start
 
-Download and extract the [release](https://github.com/slowphase/daily/releases/tag/v1.1.2), or clone the tag below. Keep the same directory name for upgrades. Compose uses it to identify your volume.
+Download and extract the [release](https://github.com/slowphase/daily/releases/tag/v1.1.1), or clone the tag below. Keep the same directory name for upgrades. Compose uses it to identify your volume.
 
 ```sh
-git clone --branch v1.1.2 https://github.com/slowphase/daily.git
+git clone --branch v1.1.1 https://github.com/slowphase/daily.git
 cd daily
 ```
 
@@ -62,9 +62,9 @@ docker compose up -d
 
 ## Upgrading an existing v1.0.0 journal for reflections
 
-These steps apply to the move from v1.0.0 to v1.1.2. Fresh installations already use the new schema. Wait for saved edits, close all tabs, record the current project name and make a verified backup with the old release. If the journal has never been used, keep a private copy of the stopped volume instead. Preserve your existing settings and project name.
+These steps apply to the move from v1.0.0 to v1.1.1. Fresh installations already use the new schema. Wait for saved edits, close all tabs, record the current project name and make a verified backup with the old release. If the journal has never been used, keep a private copy of the stopped volume instead. Preserve your existing settings and project name.
 
-After checking out v1.1.2 in the same directory, run one step at a time. Stop on any error.
+After checking out v1.1.1 in the same directory, run one step at a time. Stop on any error.
 
 ```sh
 docker compose stop app
@@ -78,7 +78,7 @@ The offline upgrade validates the database and adds a revision-linked reflection
 
 ## Update
 
-To update from v1.1.0 or v1.1.1 to v1.1.2, follow the steps below. All three versions use schema 3. Skip the reflections migration and keep your existing volume and settings.
+From v1.1.0 to v1.1.1, follow the steps below. Both versions use schema 3. Skip the reflections migration and keep your existing volume and settings.
 
 1. Wait for saved edits in all tabs. Record your installed tag, Compose directory and settings. Make and verify a [current backup](BACKUP.md).
 2. Read the target release notes. For a Git checkout run `git fetch --tags` and `git switch --detach TAG` with the actual tag. For a downloaded release replace the application files in the same directory, preserving `.env` and the project name.
