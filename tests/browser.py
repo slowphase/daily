@@ -106,8 +106,8 @@ def surfaces(browser, url, engine):
                     path=f"docs/assets/{label}-{name}.png", full_page=name == "trends"
                 )
             if i == 1:
-                colours = ["rgb(214, 69, 69)", "rgb(240, 138, 60)", "rgb(245, 213, 71)",
-                           "rgb(92, 196, 106)", "rgb(47, 155, 214)"]
+                colours = ["rgb(201, 104, 104)", "rgb(217, 132, 80)", "rgb(229, 216, 120)",
+                           "rgb(114, 181, 128)", "rgb(87, 155, 196)"]
                 assert p.locator(".legend b").evaluate_all(
                     "els => els.map(el => getComputedStyle(el).backgroundColor)"
                 ) == colours * 3
